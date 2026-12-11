@@ -118,16 +118,19 @@ function fetchImg(id, w, cb, png) {
   if (!canCall) return;
   function done(d) { IM[id] = d; try { localStorage.setItem(k, d); } catch (e) {} cb(); }
   rpc('getImage', [id, w]).then(function (res) {
+    if (!res || typeof res.d !== 'string') throw new Error('unexpected answer from the server - publish Code.gs as a New version');
     if (res.c) return done(res.d);
     shrink(res.d, w, png, function (small) { done(small); rpcSave(id, w, small); });
   }).catch(function (e) { dbg('Image ' + id.slice(0, 6) + ': ' + ((e && e.message) || e)); });
 }
+fetchImg(BG, 900, function () { if (!window.__vbg) $('#bg').style.backgroundImage = 'url(' + IM[BG] + ')'; });
 var avReady = new Promise(function (res) {
   var had = AVS.length > 0;
   function loadImgs() { AVS.forEach(function (id) { fetchImg(id, 200, function () { document.querySelectorAll('img[data-id="' + id + '"]').forEach(function (e) { e.src = IM[id]; }); }, true); }); }
   if (had) loadImgs();
   if (!canCall) return res();
   rpc('getAvatarIds', []).then(function (ids) {
+    if (!Array.isArray(ids)) throw new Error('unexpected answer from the server - publish Code.gs as a New version');
     var ch = JSON.stringify(ids) !== JSON.stringify(AVS);
     AVS = ids; try { localStorage.tgAvs = JSON.stringify(ids); } catch (e) {}
     if (!had || ch) loadImgs();
