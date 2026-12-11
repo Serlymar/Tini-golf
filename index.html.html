@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a12">
+<title>Tini Golf</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d6b56d;--ink:#f4efe3;--glass:rgba(8,20,13,.78);--line:rgba(214,181,109,.4);--serif:'Playfair Display',Georgia,serif;--top:calc(env(safe-area-inset-top) + 92px);--bot:calc(env(safe-area-inset-bottom) + 84px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#0b1a12;-webkit-font-smoothing:antialiased}
+#bg{position:fixed;inset:0;background:#16361f center/cover no-repeat;transform:translateZ(0)}
+#snd{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 22px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--gold);display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#top{position:fixed;z-index:10;left:12px;right:64px;top:calc(env(safe-area-inset-top) + 10px);display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#top .nm{font:600 19px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .mid{flex:1;min-width:0}
+#top .tot{text-align:right}#top .tot b{display:block;font:600 30px/1 var(--serif);color:var(--gold)}
+#top .tot small,.lbl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.badge{margin-top:4px;font:600 11px Inter;letter-spacing:.08em;color:var(--gold);background:none;border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+:root{--avs:78%}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--gold);background:#0b1a12;overflow:hidden;flex:none;box-shadow:inset 0 0 12px #0006}
+.av img{width:var(--avs);height:var(--avs);object-fit:contain;display:block}
+#bar{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:none;gap:10px}
+#bar .btn{flex:1}
+.btn{font:600 12px Inter;letter-spacing:.16em;text-transform:uppercase;border:0;border-radius:14px;padding:15px 16px;color:#1a1408;cursor:pointer;background:linear-gradient(#ecd397,#bd964c);box-shadow:0 8px 20px #0006;transition:transform .1s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.35}
+.btn.alt{background:var(--glass);color:var(--gold);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#ov{position:fixed;inset:0;z-index:5;pointer-events:none}
+#pv{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,7,.8)}
+.dim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--top) 14px var(--bot);background:rgba(4,12,7,.5);pointer-events:auto}
+.vlogo{display:block;max-width:70%;max-height:96px;margin:0 auto 12px;object-fit:contain}
+.vaddr{color:#f4efe3}
+.vlinks{display:flex;gap:8px;margin-top:12px}
+.vlinks .btn{flex:1;text-decoration:none;display:block;text-align:center;padding:14px 4px}
+.kbd .dim{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 12px) !important;padding-bottom:12px !important}
+.dim.nobar{padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 16px)}
+.modal{width:100%;max-width:440px;max-height:100%;overflow:auto;padding:22px 18px;border-radius:24px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px #000a;text-align:center}
+.modal.in{animation:fly .5s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes fly{from{opacity:0;transform:translateY(70px) scale(.92)}}
+@media(prefers-reduced-motion:reduce){.modal.in{animation:none}}
+p.hd{font:600 16px/1.2 Inter;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+h2{font:600 28px/1.15 var(--serif);margin:6px 0 8px;color:#fff}
+p{margin:0 0 14px;color:#d9d3c3;font-size:15px}
+input[type=text]{width:100%;font:500 18px Inter;color:var(--ink);padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0006;outline:0;text-align:center;margin-bottom:14px}
+input[type=text]:focus{border-color:var(--gold)}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.avs button{border:0;background:none;padding:0;border-radius:50%;cursor:pointer}.avs button{position:relative;overflow:hidden}.avs button.x{cursor:not-allowed}.avs button.x .av{opacity:.22}
+.avs .tk{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 13px/1 Inter;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(8,20,13,.88);border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);padding:7px 0;pointer-events:none}.avs button.on .av{outline:3px solid var(--gold);outline-offset:3px}
+.avs .av{width:100% !important;height:auto !important;aspect-ratio:1}
+.balls{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:6px}
+.ball{aspect-ratio:1;border-radius:50%;border:0;padding:0;position:relative;cursor:pointer;font:600 20px var(--serif);color:#1b2a20;background:radial-gradient(circle at 32% 28%,#fff 0,#f1f1f1 45%,#c4c4c4 100%);box-shadow:inset -4px -6px 10px #0003,0 6px 12px #0007;transition:transform .1s}
+.ball::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000001a 1.1px,#0000 1.6px) 0 0/7px 7px;pointer-events:none}
+.ball span{position:relative}.ball:active{transform:scale(.9)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff1a;text-align:left}
+.row .t{margin-left:auto;font:600 24px var(--serif);color:var(--gold)}.row small{color:#cfc9b8}
+.big{font:600 72px/1.1 var(--serif);color:#fff;margin:4px 0}
+.banner{border:1px solid var(--gold);border-radius:16px;padding:12px;font:600 19px var(--serif);margin-bottom:12px;background:rgba(214,181,109,.15)}
+.link{background:none;border:0;color:var(--gold);font:500 14px Inter;margin-top:12px;text-decoration:underline;cursor:pointer}
+</style></head><body>
+<div id="bg"></div>
+<div id="top"></div>
+<div id="ov"></div>
+<button id="snd" aria-label="Sound on/off"></button>
+<div id="bar"><button class="btn alt" id="bEnd">End game</button><button class="btn alt" id="bNew">New game</button></div>
+<script>
+function dbg(t){let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;z-index:99;left:8px;right:8px;top:8px;background:#5a1010;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(d)}d.textContent+=t+'\n'}
+window.onerror=(m,s,l)=>dbg('JS error: '+m+' (line '+l+')');
+window.onunhandledrejection=e=>{var m=String(e.reason&&e.reason.message||e.reason);if(/audio|AudioContext|NotAllowed|interrupted/i.test(m))return;dbg('Error: '+m);};
+</script>
+<script>
+// When the game runs from your own domain, paste your Apps Script address (ends with /exec) here:
+const API_URL = 'https://script.google.com/macros/s/AKfycbw49NxBOFxg3fo6GY_4wF56is873Uvyy_4-VGcbJmKgGQC6P_r_3sPW3P4Oh9ANWPSQ/exec';
+var inGoogle = !!(window.google && google.script && google.script.run);
+var canCall = inGoogle || !/^PASTE/.test(API_URL);
+function rpc(fn, args) {
+  if (inGoogle) return new Promise(function (res, rej) { var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r, args); });
+  var q = fn === 'apiCall' ? args[0] : fn === 'getImage' ? { a: 'img', id: args[0], w: args[1] } : fn === 'getAvatarIds' ? { a: 'avatars' } : { a: 'venue', slug: args[0] };
+  return fetch(API_URL + '?' + new URLSearchParams(q)).then(function (r) { return r.json(); });
+}
+function rpcSave(id, w, d) {
+  try {
+    if (inGoogle) google.script.run.saveSmall(id, w, d);
+    else fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: id, w: w, d: d }) });
+  } catch (e) {}
+}
+const BG = '1MQIigZyq7cbC_rSsFSS_6Mv_Lq8ShdgH';
+</script>
+<script>
+let AVS = []; try { AVS = JSON.parse(localStorage.tgAvs || '[]'); } catch (e) {}
+</script>
+<script>
+const img = function (id, s) { return 'https://lh3.googleusercontent.com/d/' + id + '=' + s; };
+</script>
+<script>
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+const sum = a => a.reduce((s, x) => s + (x || 0), 0);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const av = (i, z) => `<span class="av" style="width:${z}px;height:${z}px"><img data-id="${AVS[i]}" src="${IM[AVS[i]] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt=""></span>`;
+</script>
+<script>
+
+const IM = {};
+function shrink(src, w, png, done) {
+  var im = new Image();
+  im.onload = function () {
+    try {
+      var r = Math.min(1, w / im.width), c = document.createElement('canvas');
+      c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      done(png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.82));
+    } catch (e) { done(src); }
+  };
+  im.onerror = function () { done(src); };
+  im.src = src;
+}
+function fetchImg(id, w, cb, png) {
+  var k = 'im2_' + id + '_' + w;
+  try { var c = localStorage.getItem(k); if (c) { IM[id] = c; cb(); return; } } catch (e) {}
+  if (!canCall) return;
+  function done(d) { IM[id] = d; try { localStorage.setItem(k, d); } catch (e) {} cb(); }
+  rpc('getImage', [id, w]).then(function (res) {
+    if (res.c) return done(res.d);
+    shrink(res.d, w, png, function (small) { done(small); rpcSave(id, w, small); });
+  }).catch(function (e) { dbg('Image ' + id.slice(0, 6) + ': ' + ((e && e.message) || e)); });
+}
+var avReady = new Promise(function (res) {
+  var had = AVS.length > 0;
+  function loadImgs() { AVS.forEach(function (id) { fetchImg(id, 200, function () { document.querySelectorAll('img[data-id="' + id + '"]').forEach(function (e) { e.src = IM[id]; }); }, true); }); }
+  if (had) loadImgs();
+  if (!canCall) return res();
+  rpc('getAvatarIds', []).then(function (ids) {
+    var ch = JSON.stringify(ids) !== JSON.stringify(AVS);
+    AVS = ids; try { localStorage.tgAvs = JSON.stringify(ids); } catch (e) {}
+    if (!had || ch) loadImgs();
+    res();
+  }).catch(function (e) { dbg('Avatars: ' + ((e && e.message) || e)); res(); });
+});
+
+</script>
+<script>
+let me = JSON.parse(localStorage.tgMe || 'null'), S = { pl: [] }, mine = JSON.parse(localStorage.tgScores || '[]');
+let ended = false, stack = [], tmpName = '', gName = '';
+let guests = []; try { guests = JSON.parse(localStorage.tgGuests || '[]'); } catch (e) {}
+function saveG() { try { localStorage.tgGuests = JSON.stringify(guests); } catch (e) {} }
+const locals = () => [{ id: me.id, name: me.name, avatar: me.avatar, scores: mine, isMe: true }].concat(guests.map(g => ({ id: g.id, name: g.name, avatar: g.avatar, scores: g.scores, isMe: false })));
+
+</script>
+<script>
+async function api(p) {
+  p = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, String(v)]));
+  if (!canCall) return null;
+  try { return await rpc('apiCall', [p]); } catch (e) { window.lastErr = String((e && e.message) || e); return null; }
+}
+
+</script>
+<script>
+/* ---------- modal stack ---------- */
+let holdDraw = false;
+function draw(anim) {
+  if (holdDraw) return;
+  const m = stack[stack.length - 1];
+  if (anim && m) SND.open();
+  $('#ov').innerHTML = m ? `<div class="dim ${m.full ? 'nobar' : ''} ${m.kbs ? 'kbs' : ''}"><div class="modal ${anim ? 'in' : ''}">${m.html()}</div></div>` : '';
+  if (m && m.bind) m.bind();
+}
+const push = m => { stack.push(m); draw(true); };
+const pop = () => { stack.pop(); draw(true); };
+
+/* ---------- header ---------- */
+const mate = () => { const x = S.pl.find(p => p.id === (me || {}).id); return x && x.group ? S.pl.filter(p => p.group === x.group) : []; };
+const members = () => mate().map(p => { if (p.id === me.id) return { ...p, scores: mine }; const g = guests.find(x => x.id === p.id); return g ? { ...p, scores: g.scores } : p; });
+function header() {
+  if (!me) return;
+  const g = mate();
+  $('#top').style.display = 'flex'; $('#bar').style.display = 'flex'; $('#snd').style.display = 'flex';
+  $('#top').innerHTML = `${av(me.avatar, 52)}<div class="mid"><div class="nm">${esc(me.name)}</div>${g.length > 1 ? `<button class="badge" id="gb">Group · ${g.length} players</button>` : ''}</div>
+  <div class="tot"><small>Total · ${mine.length} holes</small><b>${sum(mine)}</b></div>`;
+  const b = $('#gb'); if (b) b.onclick = () => push(groupModal());
+}
+
+/* ---------- modals ---------- */
+</script>
+<script>
+function nameModal() {
+  return { full: true, kbs: true, html: () => `<p class="hd">Golf Scorecard</p><h2>Welcome to Tini Golf</h2><p>Come up with a name for yourself</p>
+  <input type="text" id="nm" maxlength="20" placeholder="Your name" value="${esc(tmpName)}" autocomplete="off"><button class="btn" id="ok" style="width:100%">Continue</button>`,
+    bind: () => { $('#nm').oninput = e => tmpName = e.target.value; $('#ok').onclick = () => { tmpName = tmpName.trim(); if (!tmpName) return $('#nm').focus(); pop(); avatarModal(); }; } };
+}
+function avatarModal(forGuest) {
+  const taken = () => new Set(S.pl.map(p => p.avatar));
+  const key = () => AVS.length + ':' + S.pl.map(p => p.avatar).join(',');
+  let k0 = key();
+  const m = { full: !forGuest, html: () => `<p class="hd">Golf Scorecard</p><h2>${forGuest ? 'Avatar for ' + esc(gName) : 'Choose your avatar'}</h2><p>Tap an avatar to preview it. Faded ones marked Busy are being used right now.</p>
+  <div class="avs">${AVS.map((_, i) => `<button data-i="${i}" class="${taken().has(i) ? 'x' : ''}" ${taken().has(i) ? 'disabled' : ''}>${av(i, 120)}${taken().has(i) ? '<span class="tk">Busy</span>' : ''}</button>`).join('')}</div>${AVS.length ? '' : '<p>Loading avatars…</p>'}<p id="er" style="margin:10px 0 0"></p>${forGuest ? '<button class="btn alt" id="cn" style="width:100%">Cancel</button>' : ''}`,
+    bind: () => { document.querySelectorAll('.avs button').forEach(b => b.onclick = () => preview(+b.dataset.i, forGuest)); const c = $('#cn'); if (c) c.onclick = pop; } };
+  push(m);
+  const refresh = () => { const k = key(); if (k !== k0) { k0 = k; if (stack[stack.length - 1] === m) draw(false); } };
+  api({ a: 'state' }).then(st => { if (st) S = st; refresh(); });
+  avReady.then(refresh);
+}
+function preview(i, forGuest) {
+  if (document.getElementById('pv')) return;
+  const d = document.createElement('div'); d.id = 'pv';
+  d.innerHTML = `<div class="modal in" style="max-width:340px"><div style="display:flex;justify-content:center">${av(i, 220)}</div>
+  <p class="pe" style="margin:16px 0 10px"></p><button class="btn pc" style="width:100%">Confirm</button><button class="btn alt px" style="width:100%;margin-top:10px">Close</button></div>`;
+  document.body.appendChild(d);
+  const btn = d.querySelector('.pc'), msg = d.querySelector('.pe'), cls = d.querySelector('.px');
+  cls.onclick = () => d.remove();
+  btn.onclick = async () => {
+    btn.disabled = true; cls.disabled = true; msg.textContent = '';
+    const r = await api({ a: 'join', name: forGuest ? gName : tmpName, avatar: i, host: forGuest ? me.id : '' });
+    if (!r) { SND.err(); btn.disabled = false; cls.disabled = false; msg.textContent = 'No connection to the server. Please try again. ' + (window.lastErr || ''); return; }
+    d.remove();
+    if (r.error) SND.err(); else SND.ok();
+    if (r.error) { const st = await api({ a: 'state' }); if (st) S = st; draw(false); const e = $('#er'); if (e) e.textContent = 'That avatar was just taken. Please pick another.'; return; }
+    if (forGuest) {
+      const at = Math.min(...locals().map(p => p.scores.length)), pre = Array(at).fill(0);
+      guests.push({ id: r.me, name: gName, avatar: i, scores: pre.slice() }); saveG(); S = r; pop();
+      if (at > 0) api({ a: 'score', id: r.me, h: at - 1, v: 0 }); return;
+    }
+    me = { id: r.me, name: tmpName, avatar: i }; mine = []; S = r;
+    localStorage.tgMe = JSON.stringify(me); localStorage.tgScores = '[]'; try { localStorage.removeItem('tgGroup'); } catch (e) {}
+    pop(); header(); playersModal();
+  };
+}
+function guestRows() { return guests.length ? `<p class="lbl" style="margin:14px 0 4px;text-align:left">On this device</p>${guests.map(g => `<div class="row">${av(g.avatar, 40)}<span>${esc(g.name)}</span></div>`).join('')}` : ''; }
+function guestsModal(onDone) {
+  return { html: () => `<p class="lbl">Same device</p><h2>Players on this device</h2><p>One person records the strokes for everyone, in this order</p>
+    <div class="row">${av(me.avatar, 40)}<span>${esc(me.name)} <small>(you)</small></span></div>
+    ${guests.map(g => `<div class="row">${av(g.avatar, 40)}<span>${esc(g.name)}</span></div>`).join('')}
+    <button class="btn alt" id="ga" style="width:100%;margin-top:16px">Add player</button><button class="btn" id="gd" style="width:100%;margin-top:10px">Done</button>`,
+    bind: () => { $('#ga').onclick = () => { gName = ''; push(guestNameModal()); }; $('#gd').onclick = () => { if (onDone && guests.length) { holdDraw = true; $('#gd').disabled = true; $('#gd').textContent = 'Starting…'; stack.pop(); onDone(); } else pop(); }; } };
+}
+function guestNameModal() {
+  return { kbs: true, html: () => `<h2>New player</h2><p>Enter the player's name</p>
+    <input type="text" id="gn" maxlength="20" placeholder="Name" value="${esc(gName)}" autocomplete="off">
+    <button class="btn" id="gc" style="width:100%">Continue</button><button class="btn alt" id="gx" style="width:100%;margin-top:10px">Cancel</button>`,
+    bind: () => { $('#gn').oninput = e => gName = e.target.value; $('#gx').onclick = pop; $('#gc').onclick = () => { gName = gName.trim(); if (!gName) return $('#gn').focus(); pop(); avatarModal(true); }; } };
+}
+function playersModal(mid) {
+  const sel = new Set();
+  const ex = () => mate().filter(p => p.id !== me.id && !guests.some(g => g.id === p.id));
+  const cnt = () => 1 + guests.length + ex().length + sel.size;
+  const label = () => (mate().length > 1 ? 'Update group' : 'Create group') + ' · ' + cnt();
+  push({ tag: 'players', live: true, html: () => { const on = S.pl.filter(p => p.on && p.id !== me.id && !p.host && !ex().some(e => e.id === p.id));
+    return `<h2>${mid ? 'Players' : 'Create a group'}</h2><p>Select players who are online</p>
+    ${ex().length ? `<p class="lbl" style="margin:0 0 4px;text-align:left">In your group</p>${ex().map(p => `<div class="row">${av(p.avatar, 40)}<span>${esc(p.name)}</span></div>`).join('')}<p class="lbl" style="margin:14px 0 4px;text-align:left">Online</p>` : ''}
+    ${on.map(p => `<label class="row">${av(p.avatar, 40)}<span>${esc(p.name)}${p.group ? ' <small>· in a group</small>' : ''}</span><input type="checkbox" data-p="${p.id}" style="margin-left:auto;width:24px;height:24px;accent-color:#d6b56d" ${sel.has(p.id) ? 'checked' : ''}></label>`).join('') || '<p>Nobody else is online yet.</p>'}
+    ${guestRows()}
+    <button class="btn alt" id="gl" style="width:100%;margin-top:14px">Add players on this device</button>
+    <button class="btn" id="mk" style="width:100%;margin-top:10px" ${cnt() > 1 ? '' : 'disabled'}>${label()}</button>
+    ${mid ? '<button class="link" id="bk2">Back to game</button>' : guests.length ? '' : '<button class="link" id="solo">Play solo</button>'}`; },
+    bind: () => {
+      document.querySelectorAll('[data-p]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.p) : sel.delete(c.dataset.p); $('#mk').disabled = cnt() < 2; $('#mk').textContent = label(); });
+      const create = async () => {
+        const ids = [...new Set([me.id].concat(guests.map(g => g.id), ex().map(p => p.id), [...sel]))];
+        let r = null;
+        try { r = await api({ a: 'group', id: me.id, ids: ids.join(',') }); } finally { holdDraw = false; }
+        if (r) { S = r; SND.ok(); }
+        if (mid) stack = []; else pop();
+        header(); next();
+      };
+      $('#gl').onclick = () => push(guestsModal(create));
+      $('#mk').onclick = create;
+      const so = $('#solo'); if (so) so.onclick = () => { pop(); next(); };
+      const bk = $('#bk2'); if (bk) bk.onclick = pop;
+    } });
+}
+function standing(ms) {
+  let c = ms, t = 18;
+  while (true) {
+    if (Math.min(...c.map(m => m.scores.length)) < t) return { wait: true, t, c };
+    const tot = c.map(m => sum(m.scores.slice(0, t))), b = Math.min(...tot), w = c.filter((m, i) => tot[i] === b);
+    if (w.length === 1) return { winner: w[0], t };
+    c = w; t++;
+  }
+}
+function holeModal(n, p) {
+  const multi = guests.length > 0;
+  let title = `Hole ${n + 1}`;
+  if (mate().length > 1 && n >= 18) { const st = standing(members()); if (!st.winner && st.t > 18 && n === st.t - 1) title = `Tie-break · Hole ${n + 1}`; }
+  if (tbFlag) title = `Tie-break · Hole ${n + 1}`;
+  const who = multi ? `<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px">${av(p.avatar, 48)}<b style="font:600 22px var(--serif)">${esc(p.name)}</b></div>` : '';
+  push({ html: () => `<p class="lbl">${multi ? 'Strokes for' : 'Your score'}</p>${who}<h2>${title}</h2><p>${multi ? 'How many strokes?' : 'How many strokes did you take?'}</p>
+  <div class="balls">${Array.from({ length: 20 }, (_, k) => `<button class="ball" data-v="${k + 1}"><span>${k + 1}</span></button>`).join('')}</div>`,
+    bind: () => document.querySelectorAll('.ball').forEach(b => b.onclick = () => {
+      p.scores[n] = +b.dataset.v;
+      if (p.isMe) localStorage.tgScores = JSON.stringify(mine); else saveG();
+      api({ a: 'score', id: p.id, h: n, v: b.dataset.v });
+      pop();
+      if (locals().some(x => x.scores.length <= n)) next(); else summaryModal(n);
+    }) });
+}
+function summaryModal(n) {
+  tbFlag = false; let done = false; SND.chime();
+  let m = null;
+  const close = () => { if (done) return; done = true; const k = stack.indexOf(m); if (k > -1) stack.splice(k, 1); draw(true); header(); next(); };
+  const L = locals(); let body;
+  if (L.length === 1) {
+    const t = sum(mine), g = members(); let pos = '';
+    if (g.length > 1) { const r = [...g].sort((a, b) => sum(a.scores) - sum(b.scores)); pos = `<p>Group position: ${r.findIndex(p => p.id === me.id) + 1} of ${r.length}</p>`; }
+    body = `<p class="lbl">Hole ${n + 1} complete</p><h2>${mine[n]} ${mine[n] === 1 ? 'stroke' : 'strokes'}</h2><div class="big">${t}</div><p>Total after ${n + 1} ${n ? 'holes' : 'hole'} · avg ${(t / (n + 1)).toFixed(1)}</p>${pos}`;
+  } else {
+    body = `<p class="lbl">Hole ${n + 1} complete</p><h2>Scores</h2>${L.map(p => `<div class="row">${av(p.avatar, 40)}<span>${esc(p.name)}<br><small>This hole: ${p.scores[n]}</small></span><span class="t">${sum(p.scores)}</span></div>`).join('')}`;
+  }
+  m = { html: () => `${body}<button class="link" id="cl">Continue</button>`, bind: () => { $('#cl').onclick = close; } };
+  push(m);
+  setTimeout(() => { if (!done && stack[stack.length - 1] === m) close(); }, L.length === 1 ? 3000 : 4500);
+}
+function groupModal() {
+  return { live: true, html: () => {
+    const g = members(); if (g.length < 2) return `<h2>No group</h2><button class="btn" id="cl" style="width:100%">Close</button>`;
+    const st = standing(g), rows = [...g].sort((a, b) => sum(a.scores) - sum(b.scores));
+    const msg = st.winner ? `<div class="banner">Winner: ${esc(st.winner.name)}</div>` : st.t > 18 ? `<div class="banner">Tie: ${st.c.map(m => esc(m.name)).join(', ')}<br><span style="font:500 14px Inter">Play tie-break hole ${st.t}</span></div>` : '';
+    return `<p class="lbl">Group</p><h2>Standings</h2>${msg}${rows.map((p, i) => `<div class="row"><b style="color:var(--gold);width:16px">${i + 1}</b>${av(p.avatar, 40)}<span>${esc(p.name)}<br><small>${p.scores.length} holes</small></span><span class="t">${sum(p.scores)}</span></div>`).join('')}
+    <button class="btn" id="cl" style="width:100%;margin-top:16px">Close</button><button class="link" id="lv">Leave group</button>`; },
+    bind: () => { $('#cl').onclick = pop; const l = $('#lv'); if (l) l.onclick = async () => { for (const g of guests) await api({ a: 'leave', id: g.id }); guests = []; saveG(); try { localStorage.removeItem('tgGroup'); } catch (e) {} const r = await api({ a: 'leave', id: me.id }); if (r) S = r; pop(); header(); }; } };
+}
+</script>
+<script>
+let tbFlag = false;
+function resetScores() { mine = []; edit = -1; tbFlag = false; localStorage.tgScores = '[]'; api({ a: 'reset', id: me.id }); guests.forEach(g => { g.scores = []; api({ a: 'reset', id: g.id }); }); saveG(); header(); }
+async function endGroup() {
+  guests.forEach(g => api({ a: 'drop', id: g.id }));
+  guests = []; saveG(); try { localStorage.removeItem('tgGroup'); } catch (e) {}
+  const r = await api({ a: 'leave', id: me.id }); if (r && !r.gone) S = r;
+}
+async function startNew() {
+  stack = [];
+  await endGroup();
+  push({ full: true, html: () => `<h2>New game</h2><p>Good luck!</p>` }); SND.ok();
+  await sleep(1600); pop();
+  resetScores(); ended = false;
+  playersModal(false);
+}
+function gameSummary(isNew) {
+  stack = [];
+  const g = mate().length > 1 ? members() : locals();
+  const m = Math.min(...g.map(p => p.scores.length));
+  const rows = g.map(p => ({ ...p, tot: sum(p.scores.slice(0, m)) })).sort((a, b) => a.tot - b.tot);
+  const best = rows.filter(r => r.tot === rows[0].tot);
+  const tie = !isNew && g.length > 1 && m > 0 && best.length > 1;
+  if (m > 0) { if (!tie && (g.length === 1 || best.length === 1)) SND.win(); else SND.chime(); }
+  let msg = '';
+  if (m === 0) msg = '<p>No holes played yet</p>';
+  else if (g.length === 1) msg = `<div class="banner">Final score: ${rows[0].tot}</div>`;
+  else msg = best.length === 1 ? `<div class="banner">Winner: ${esc(best[0].name)}</div>` : `<div class="banner">Tie: ${best.map(b => esc(b.name)).join(', ')}</div>`;
+  const btns = tie
+    ? `<p style="margin:14px 0 10px">Play one more hole to decide the winner?</p><button class="btn" id="tb" style="width:100%">Play tie-break hole</button><button class="btn alt" id="cl" style="width:100%;margin-top:10px">Finish as a draw</button>`
+    : `<button class="btn" id="cl" style="width:100%;margin-top:16px">${isNew ? 'Start new game' : 'Close'}</button>`;
+  const back = `<button class="btn alt" id="bk" style="width:100%;margin-top:10px">Back to game</button>`;
+  push({ full: true, html: () => `<p class="lbl">Game summary</p><h2>${isNew ? 'Game over' : 'Final results'}</h2>${msg}
+  ${m ? rows.map((p, i) => `<div class="row"><b style="color:var(--gold);width:16px">${i + 1}</b>${av(p.avatar, 40)}<span>${esc(p.name)}<br><small>${m} holes compared</small></span><span class="t">${p.tot}</span></div>`).join('') : ''}
+  ${btns}${back}`,
+    bind: () => {
+      $('#bk').onclick = () => { pop(); ended = false; next(); };
+      $('#cl').onclick = async () => { pop(); if (isNew) return startNew(); ended = true; await endGroup(); resetScores(); };
+      const t = $('#tb'); if (t) t.onclick = () => { pop(); tbFlag = true; ended = false; next(); };
+    } });
+}
+$('#bEnd').onclick = () => { if (me) gameSummary(false); };
+$('#bNew').onclick = () => { if (!me) return; if (!mine.length) startNew(); else gameSummary(true); };
+
+function next() {
+  if (ended || !me) return;
+  const L = locals(), n = Math.min(...L.map(p => p.scores.length));
+  if (n >= 100) return gameSummary(false);
+  holeModal(n, L.find(p => p.scores.length === n));
+}
+
+</script>
+<script>
+/* ---------- sync ---------- */
+function forget() { try { localStorage.removeItem('tgMe'); localStorage.removeItem('tgScores'); localStorage.removeItem('tgGroup'); localStorage.removeItem('tgGuests'); } catch (e) {} guests = []; me = null; mine = []; }
+async function rejoin() {
+  const r = await api({ a: 'join', name: me.name, avatar: me.avatar, group: localStorage.tgGroup || '' });
+  if (!r || r.error) { forget(); stack = []; tmpName = ''; push(nameModal()); $('#top').style.display = 'none'; $('#bar').style.display = 'none'; $('#snd').style.display = 'none'; return false; }
+  me.id = r.me; localStorage.tgMe = JSON.stringify(me); S = r;
+  for (let i = 0; i < mine.length; i++) await api({ a: 'score', id: me.id, h: i, v: mine[i] });
+  header(); return true;
+}
+const pingA = () => ({ a: 'ping', id: me.id, guests: guests.map(g => g.id).join(',') });
+function trackGroup() { try { const x = S.pl.find(p => p.id === me.id); if (x && x.group) localStorage.tgGroup = String(x.group); } catch (e) {} }
+let ensuring = false;
+async function ensureGuests() {
+  if (ensuring || !guests.length) return; ensuring = true;
+  for (const g of guests) if (!S.pl.some(p => p.id === g.id)) {
+    const r = await api({ a: 'join', name: g.name, avatar: g.avatar, host: me.id, group: localStorage.tgGroup || '' });
+    if (r && !r.error) { g.id = r.me; for (let i = 0; i < g.scores.length; i++) await api({ a: 'score', id: g.id, h: i, v: g.scores[i] }); }
+  }
+  saveG(); ensuring = false;
+}
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && me) { const r = await api(pingA()); if (r && r.gone) await rejoin(); else if (r) { S = r; header(); } } });
+setInterval(async () => {
+  if (!me) return;
+  const r = await api(pingA()); if (!r) return;
+  if (r.gone) { await rejoin(); return; }
+  S = r; trackGroup(); ensureGuests(); header(); const m = stack[stack.length - 1]; if (m && m.live) draw(false);
+}, 4000);
+
+/* ---------- sound ---------- */
+var SND = (function () {
+  var ctx = null, master, mus, on = true, last = 0, mtimer = null, born = 0;
+  try { on = localStorage.tgSound !== '0'; } catch (e) {}
+  var NT = { C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5 };
+  function kill() {
+    if (mtimer) { clearInterval(mtimer); mtimer = null; }
+    var c = ctx; ctx = null;
+    try { var p = c && c.close(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function make() {
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    try {
+      ctx = new C(); born = Date.now(); master = ctx.createGain(); master.gain.value = on ? 1 : 0; master.connect(ctx.destination);
+      mus = ctx.createGain(); mus.gain.value = 0.55; mus.connect(master); music();
+    } catch (e) { ctx = null; return false; }
+    return true;
+  }
+  // called on every tap: iPhone only lets sound restart inside a tap, so rebuild the audio device here if it was lost
+  function ensure() {
+    if (ctx && ctx.state === 'closed') ctx = null;
+    if (ctx && ctx.state !== 'running' && Date.now() - born > 1500) kill();
+    if (!ctx && !make()) return false;
+    if (ctx.state === 'suspended') { try { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    return true;
+  }
+  function rdy() { return on && ctx && ctx.state === 'running'; }
+  function tone(f, t, d, type, v, dest, a) {
+    var o = ctx.createOscillator(), g = ctx.createGain(), at = a || 0.01;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + d + 0.05);
+  }
+  function noise(t, d, f, v, q) {
+    var n = Math.floor(ctx.sampleRate * d), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
+    for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    var s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q || 1;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(t);
+  }
+  function music() {
+    var chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 392]];
+    var mel = [NT.E5, NT.G5, NT.A5, NT.G5, NT.D5, NT.E5, NT.C5, NT.D5], i = 0;
+    function bar() {
+      if (!ctx || ctx.state !== 'running') return;
+      lastBar = Date.now();
+      var t = ctx.currentTime + 0.05, c = chords[i % 4];
+      c.forEach(function (f) { tone(f, t, 4.4, 'sine', 0.06, mus, 1.3); tone(f * 2, t, 4.4, 'triangle', 0.012, mus, 1.6); });
+      for (var k = 0; k < 4; k++) if (Math.random() < 0.6) tone(mel[(i * 3 + k * 2 + (Math.random() * 3 | 0)) % mel.length], t + k + 0.2, 1.5, 'sine', 0.045, mus, 0.02);
+      i++;
+    }
+    var c0 = ctx, lastBar = 0;
+    c0.onstatechange = function () { if (c0 === ctx && c0.state === 'running' && Date.now() - lastBar > 3000) bar(); };
+    bar(); if (mtimer) clearInterval(mtimer); mtimer = setInterval(bar, 4000);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) kill(); });
+  return {
+    on: function () { return on; },
+    unlock: ensure,
+    toggle: function () { on = !on; try { localStorage.tgSound = on ? '1' : '0'; } catch (e) {} if (ensure()) master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05); return on; },
+    tap: function () { if (!rdy()) return; tone(900, ctx.currentTime, 0.07, 'sine', 0.1); },
+    ball: function () { if (!rdy()) return; var t = ctx.currentTime; noise(t, 0.05, 2200, 0.5, 3); tone(190, t, 0.14, 'sine', 0.4); tone(560, t, 0.05, 'triangle', 0.12); },
+    open: function () { if (!rdy()) return; var n = Date.now(); if (n - last < 200) return; last = n; noise(ctx.currentTime, 0.28, 700, 0.06, 0.6); },
+    ok: function () { if (!rdy()) return; var t = ctx.currentTime; tone(NT.C5, t, 0.25, 'sine', 0.14); tone(NT.G5, t + 0.1, 0.35, 'sine', 0.14); },
+    chime: function () { if (!rdy()) return; var t = ctx.currentTime; [NT.E5, NT.G5, NT.C6].forEach(function (f, k) { tone(f, t + k * 0.09, 0.9, 'sine', 0.12); }); },
+    win: function () { if (!rdy()) return; var t = ctx.currentTime; [NT.C5, NT.E5, NT.G5, NT.C6, NT.G5, NT.C6].forEach(function (f, k) { tone(f, t + k * 0.14, 0.7, 'triangle', 0.14); tone(f * 2, t + k * 0.14, 0.5, 'sine', 0.03); }); },
+    err: function () { if (!rdy()) return; var t = ctx.currentTime; tone(150, t, 0.3, 'square', 0.06); tone(120, t + 0.12, 0.3, 'square', 0.06); }
+  };
+})();
+(function () {
+  var b = document.getElementById('snd');
+  var ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  var OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  function icon() { b.innerHTML = SND.on() ? ON : OFF; }
+  icon();
+  b.addEventListener('click', function () { SND.toggle(); icon(); SND.tap(); });
+  document.addEventListener('click', function (e) {
+    SND.unlock();
+    var el = e.target.closest && e.target.closest('button, label.row, a.btn');
+    if (!el || el.id === 'snd') return;
+    if (el.classList.contains('ball')) SND.ball(); else SND.tap();
+  }, true);
+})();
+
+/* ---------- keyboard: while typing, keep the window at the top so the keyboard never covers it ---------- */
+(function () {
+  var t, isText = function (el) { return el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== 'checkbox'; };
+  document.addEventListener('focusin', function (e) { if (isText(e.target)) { clearTimeout(t); document.documentElement.classList.add('kbd'); } });
+  document.addEventListener('focusout', function () { clearTimeout(t); t = setTimeout(function () { if (!isText(document.activeElement)) document.documentElement.classList.remove('kbd'); }, 300); });
+})();
+
+/* ---------- venue landing page ---------- */
+function venueSlug() {
+  return new Promise(function (res) {
+    try { var q = new URLSearchParams(location.search).get('venue'); if (q) return res(q); } catch (e) {}
+    if (window.google && google.script && google.script.url && google.script.url.getLocation) {
+      var done = false; setTimeout(function () { if (!done) { done = true; res(''); } }, 1500);
+      google.script.url.getLocation(function (loc) { if (done) return; done = true; var p = loc && loc.parameter && loc.parameter.venue; res(Array.isArray(p) ? p[0] : (p || '')); });
+    } else res('');
+  });
+}
+async function venueFor() {
+  var slug = await venueSlug(); if (!slug) return null;
+  try { if (sessionStorage.tgVenue === slug) return null; } catch (e) {}
+  if (!canCall) return null;
+  var m = { html: function () { return '<h2>Loading…</h2>'; } }; push(m);
+  var v = await rpc('getVenue', [slug]).catch(function () { return null; });
+  stack = stack.filter(function (x) { return x !== m; }); draw(false);
+  try { if (v) sessionStorage.tgVenue = slug; } catch (e) {}
+  return v;
+}
+function venueModal(v) {
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  var url = function (u) { return /^https?:\/\//i.test(u) ? u : ''; };
+  var web = url(v.website), map = url(v.map) || (v.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address) : '');
+  var tel = (v.phone || '').replace(/[^\d+]/g, '');
+  var go = function () {
+    window.__vbg = false; if (IM[BG]) $('#bg').style.backgroundImage = 'url(' + IM[BG] + ')';
+    stack = []; draw(false);
+    if (!me) push(nameModal()); else { header(); next(); }
+  };
+  if (v.photo) fetchImg(v.photo, 900, function () { window.__vbg = true; $('#bg').style.backgroundImage = 'url(' + IM[v.photo] + ')'; });
+  if (v.logo) fetchImg(v.logo, 256, function () { document.querySelectorAll('img[data-id="' + v.logo + '"]').forEach(function (e) { e.src = IM[v.logo]; }); }, true);
+  push({ full: true, html: function () {
+    return (v.logo ? '<img class="vlogo" data-id="' + v.logo + '" src="' + (IM[v.logo] || BLANK) + '" alt="">' : '') +
+      '<p class="hd">Welcome to</p><h2>' + esc(v.name || '') + '</h2>' +
+      (v.tagline ? '<p>' + esc(v.tagline) + '</p>' : '') +
+      (v.address ? '<p class="vaddr">' + esc(v.address) + '</p>' : '') +
+      '<div class="vlinks">' + (map ? '<a class="btn alt" href="' + esc(map) + '" target="_blank" rel="noopener">Map</a>' : '') +
+      (tel ? '<a class="btn alt" href="tel:' + tel + '">Call</a>' : '') +
+      (web ? '<a class="btn alt" href="' + esc(web) + '" target="_blank" rel="noopener">Website</a>' : '') + '</div>' +
+      '<button class="btn" id="vgo" style="width:100%;margin-top:16px">Count your strokes</button><p class="note" style="margin:14px 0 0">Powered by Tini Golf</p>';
+  }, bind: function () { $('#vgo').onclick = go; } });
+}
+
+/* ---------- start ---------- */
+(async () => {
+  try {
+  { const v = await venueFor(); if (v) return venueModal(v); }
+  if (!me) return push(nameModal());
+  if (!AVS.length) await avReady;
+  if (me.avatar >= AVS.length) { forget(); return push(nameModal()); }
+  const r = await api({ a: 'ping', id: me.id });
+  if (r && r.gone) { if (!(await rejoin())) return; } else if (r) S = r;
+  header(); next();
+  } catch (e) { dbg('Start error: ' + e.message); }
+})();
+</script></body></html>
