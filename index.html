@@ -536,6 +536,148 @@ function venueModal(v) {
   }, bind: function () { $('#vgo').onclick = go; } });
 }
 
+/* ---------- languages: follows the phone's language (add ?lang=sv to the link to force one) ---------- */
+(function () {
+  var SUP = ['sv', 'uk', 'de', 'da', 'no'];
+  function detect() {
+    try { var f = new URLSearchParams(location.search).get('lang'); if (f) { f = f.toLowerCase(); if (f === 'nb' || f === 'nn') f = 'no'; return SUP.indexOf(f) > -1 ? f : 'en'; } } catch (e) {}
+    var L = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (var i = 0; i < L.length; i++) {
+      var c = String(L[i]).toLowerCase().split('-')[0];
+      if (c === 'nb' || c === 'nn' || c === 'no') return 'no';
+      if (SUP.indexOf(c) > -1) return c;
+      if (c === 'en') return 'en';
+    }
+    return 'en';
+  }
+  var LANG = detect();
+  window.TG_LANG = LANG;
+  if (LANG === 'en') return;
+  document.documentElement.lang = LANG;
+  var P = function (n, a, b, c) { n = +n; var m10 = n % 10, m100 = n % 100; return (m10 === 1 && m100 !== 11) ? a : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? b : c; };
+  var UKP = function (m) { return m[1] + ' ' + P(m[1], 'удар', 'удари', 'ударів'); };
+  // [English, sv, uk, de, da, no]  - {n}/{a}/{b} are numbers, {x} is a name, {y} is any trailing text
+  var D = [
+    ["Golf Scorecard", "Golf-poängkort", "Рахунок у гольф", "Golf-Scorekarte", "Golf-scorekort", "Golf-scorekort"],
+    ["Welcome to Tini Golf", "Välkommen till Tini Golf", "Ласкаво просимо до Tini Golf", "Willkommen bei Tini Golf", "Velkommen til Tini Golf", "Velkommen til Tini Golf"],
+    ["Come up with a name for yourself", "Hitta på ett namn åt dig själv", "Придумай собі ім'я", "Denke dir einen Namen aus", "Find på et navn til dig selv", "Finn på et navn til deg selv"],
+    ["Your name", "Ditt namn", "Твоє ім'я", "Dein Name", "Dit navn", "Ditt navn"],
+    ["Continue", "Fortsätt", "Далі", "Weiter", "Fortsæt", "Fortsett"],
+    ["Choose your avatar", "Välj din avatar", "Обери аватар", "Wähle deinen Avatar", "Vælg din avatar", "Velg avataren din"],
+    ["Tap an avatar to preview it. Faded ones marked Busy are being used right now.", "Tryck på en avatar för att se den större. Nedtonade avatarer märkta Upptagen används just nu.", "Торкніться аватара, щоб переглянути. Приглушені з позначкою «Зайнято» зараз використовуються.", "Tippe auf einen Avatar für die Vorschau. Abgeblendete Avatare mit „Belegt“ werden gerade benutzt.", "Tryk på en avatar for at se den. Nedtonede avatarer markeret Optaget bruges lige nu.", "Trykk på en avatar for å se den. Nedtonede avatarer merket Opptatt er i bruk nå."],
+    ["Busy", "Upptagen", "Зайнято", "Belegt", "Optaget", "Opptatt"],
+    ["Loading avatars…", "Laddar avatarer…", "Завантаження аватарів…", "Avatare werden geladen…", "Indlæser avatarer…", "Laster avatarer…"],
+    ["Cancel", "Avbryt", "Скасувати", "Abbrechen", "Annuller", "Avbryt"],
+    ["Confirm", "Bekräfta", "Підтвердити", "Bestätigen", "Bekræft", "Bekreft"],
+    ["Close", "Stäng", "Закрити", "Schließen", "Luk", "Lukk"],
+    ["No connection to the server. Please try again.{y}", "Ingen kontakt med servern. Försök igen.{y}", "Немає зв'язку із сервером. Спробуйте ще раз.{y}", "Keine Verbindung zum Server. Bitte versuche es erneut.{y}", "Ingen forbindelse til serveren. Prøv igen.{y}", "Ingen kontakt med serveren. Prøv igjen.{y}"],
+    ["That avatar was just taken. Please pick another.", "Den avataren blev just upptagen. Välj en annan.", "Цей аватар щойно зайняли. Оберіть інший.", "Dieser Avatar wurde gerade vergeben. Bitte wähle einen anderen.", "Den avatar blev lige taget. Vælg en anden.", "Den avataren ble akkurat tatt. Velg en annen."],
+    ["On this device", "På den här enheten", "На цьому пристрої", "Auf diesem Gerät", "På denne enhed", "På denne enheten"],
+    ["Same device", "Samma enhet", "Той самий пристрій", "Gleiches Gerät", "Samme enhed", "Samme enhet"],
+    ["Players on this device", "Spelare på den här enheten", "Гравці на цьому пристрої", "Spieler auf diesem Gerät", "Spillere på denne enhed", "Spillere på denne enheten"],
+    ["One person records the strokes for everyone, in this order", "En person registrerar slagen för alla, i den här ordningen", "Одна людина записує удари для всіх у такому порядку", "Eine Person trägt die Schläge für alle ein, in dieser Reihenfolge", "Én person registrerer slagene for alle, i denne rækkefølge", "Én person registrerer slagene for alle, i denne rekkefølgen"],
+    ["(you)", "(du)", "(ти)", "(du)", "(dig)", "(deg)"],
+    ["Add player", "Lägg till spelare", "Додати гравця", "Spieler hinzufügen", "Tilføj spiller", "Legg til spiller"],
+    ["Done", "Klar", "Готово", "Fertig", "Færdig", "Ferdig"],
+    ["Starting…", "Startar…", "Починаємо…", "Wird gestartet…", "Starter…", "Starter…"],
+    ["New player", "Ny spelare", "Новий гравець", "Neuer Spieler", "Ny spiller", "Ny spiller"],
+    ["Enter the player's name", "Ange spelarens namn", "Введіть ім'я гравця", "Gib den Namen des Spielers ein", "Indtast spillerens navn", "Skriv inn spillerens navn"],
+    ["Name", "Namn", "Ім'я", "Name", "Navn", "Navn"],
+    ["Create a group", "Skapa en grupp", "Створити групу", "Gruppe erstellen", "Opret en gruppe", "Opprett en gruppe"],
+    ["Players", "Spelare", "Гравці", "Spieler", "Spillere", "Spillere"],
+    ["Select players who are online", "Välj spelare som är online", "Оберіть гравців, які онлайн", "Wähle Spieler, die online sind", "Vælg spillere, der er online", "Velg spillere som er online"],
+    ["In your group", "I din grupp", "У вашій групі", "In deiner Gruppe", "I din gruppe", "I gruppen din"],
+    ["Online", "Online", "Онлайн", "Online", "Online", "Online"],
+    ["Nobody else is online yet.", "Ingen annan är online ännu.", "Поки що нікого іншого онлайн.", "Noch niemand sonst ist online.", "Ingen andre er online endnu.", "Ingen andre er online ennå."],
+    ["· in a group", "· i en grupp", "· у групі", "· in einer Gruppe", "· i en gruppe", "· i en gruppe"],
+    ["Add players on this device", "Lägg till spelare på den här enheten", "Додати гравців на цьому пристрої", "Spieler auf diesem Gerät hinzufügen", "Tilføj spillere på denne enhed", "Legg til spillere på denne enheten"],
+    ["Create group · {n}", "Skapa grupp · {n}", "Створити групу · {n}", "Gruppe erstellen · {n}", "Opret gruppe · {n}", "Opprett gruppe · {n}"],
+    ["Update group · {n}", "Uppdatera grupp · {n}", "Оновити групу · {n}", "Gruppe aktualisieren · {n}", "Opdater gruppe · {n}", "Oppdater gruppe · {n}"],
+    ["Back to game", "Tillbaka till spelet", "Назад до гри", "Zurück zum Spiel", "Tilbage til spillet", "Tilbake til spillet"],
+    ["Play solo", "Spela själv", "Грати самому", "Allein spielen", "Spil alene", "Spill alene"],
+    ["Strokes for", "Slag för", "Удари для", "Schläge für", "Slag for", "Slag for"],
+    ["Your score", "Ditt resultat", "Твій результат", "Dein Ergebnis", "Dit resultat", "Ditt resultat"],
+    ["Hole {n}", "Hål {n}", "Лунка {n}", "Loch {n}", "Hul {n}", "Hull {n}"],
+    ["Tie-break · Hole {n}", "Särspel · Hål {n}", "Додаткова лунка · {n}", "Stechen · Loch {n}", "Omspil · Hul {n}", "Omspill · Hull {n}"],
+    ["How many strokes?", "Hur många slag?", "Скільки ударів?", "Wie viele Schläge?", "Hvor mange slag?", "Hvor mange slag?"],
+    ["How many strokes did you take?", "Hur många slag tog du?", "Скільки ударів ви зробили?", "Wie viele Schläge hast du gebraucht?", "Hvor mange slag brugte du?", "Hvor mange slag brukte du?"],
+    ["Hole {n} complete", "Hål {n} klart", "Лунку {n} завершено", "Loch {n} abgeschlossen", "Hul {n} fuldført", "Hull {n} fullført"],
+    ["{n} stroke", "{n} slag", UKP, "{n} Schlag", "{n} slag", "{n} slag"],
+    ["{n} strokes", "{n} slag", UKP, "{n} Schläge", "{n} slag", "{n} slag"],
+    ["Total after {n} hole · avg {a}", "Totalt efter {n} hål · snitt {a}", "Разом, лунок: {n} · середнє {a}", "Gesamt nach {n} Loch · Ø {a}", "I alt efter {n} hul · gns. {a}", "Totalt etter {n} hull · snitt {a}"],
+    ["Total after {n} holes · avg {a}", "Totalt efter {n} hål · snitt {a}", "Разом, лунок: {n} · середнє {a}", "Gesamt nach {n} Löchern · Ø {a}", "I alt efter {n} huller · gns. {a}", "Totalt etter {n} hull · snitt {a}"],
+    ["Group position: {a} of {b}", "Placering i gruppen: {a} av {b}", "Місце в групі: {a} з {b}", "Platz in der Gruppe: {a} von {b}", "Placering i gruppen: {a} af {b}", "Plassering i gruppen: {a} av {b}"],
+    ["Scores", "Resultat", "Результати", "Ergebnisse", "Resultater", "Resultater"],
+    ["This hole: {n}", "Det här hålet: {n}", "Ця лунка: {n}", "Dieses Loch: {n}", "Dette hul: {n}", "Dette hullet: {n}"],
+    ["No group", "Ingen grupp", "Немає групи", "Keine Gruppe", "Ingen gruppe", "Ingen gruppe"],
+    ["Group", "Grupp", "Група", "Gruppe", "Gruppe", "Gruppe"],
+    ["Standings", "Ställning", "Турнірна таблиця", "Rangliste", "Stilling", "Stilling"],
+    ["Winner: {x}", "Vinnare: {x}", "Переможець: {x}", "Gewinner: {x}", "Vinder: {x}", "Vinner: {x}"],
+    ["Tie: {x}", "Lika: {x}", "Нічия: {x}", "Unentschieden: {x}", "Uafgjort: {x}", "Uavgjort: {x}"],
+    ["Play tie-break hole {n}", "Spela särspelshål {n}", "Зіграйте додаткову лунку {n}", "Spielt das Stechen auf Loch {n}", "Spil omspilshul {n}", "Spill omspillhull {n}"],
+    ["{n} holes compared", "{n} hål jämförda", "порівняно лунок: {n}", "{n} Löcher verglichen", "{n} huller sammenlignet", "{n} hull sammenlignet"],
+    ["{n} holes", "{n} hål", "лунок: {n}", "{n} Löcher", "{n} huller", "{n} hull"],
+    ["Leave group", "Lämna gruppen", "Вийти з групи", "Gruppe verlassen", "Forlad gruppen", "Forlat gruppen"],
+    ["No holes played yet", "Inga hål spelade ännu", "Лунок ще не зіграно", "Noch keine Löcher gespielt", "Ingen huller spillet endnu", "Ingen hull spilt ennå"],
+    ["Final score: {n}", "Slutresultat: {n}", "Підсумковий рахунок: {n}", "Endergebnis: {n}", "Slutresultat: {n}", "Sluttresultat: {n}"],
+    ["Game summary", "Spelsammanfattning", "Підсумок гри", "Spielzusammenfassung", "Opsummering af spillet", "Oppsummering av spillet"],
+    ["Game over", "Spelet är slut", "Гру завершено", "Spiel beendet", "Spillet er slut", "Spillet er over"],
+    ["Final results", "Slutresultat", "Остаточні результати", "Endergebnisse", "Slutresultater", "Sluttresultater"],
+    ["Play one more hole to decide the winner?", "Spela ett hål till för att avgöra vinnaren?", "Зіграти ще одну лунку, щоб визначити переможця?", "Noch ein Loch spielen, um den Gewinner zu ermitteln?", "Spil et hul mere for at afgøre vinderen?", "Spille ett hull til for å avgjøre vinneren?"],
+    ["Play tie-break hole", "Spela särspelshål", "Грати додаткову лунку", "Stechen spielen", "Spil omspilshul", "Spill omspillhull"],
+    ["Finish as a draw", "Avsluta som oavgjort", "Завершити внічию", "Als Unentschieden beenden", "Afslut uafgjort", "Avslutt som uavgjort"],
+    ["Start new game", "Starta nytt spel", "Почати нову гру", "Neues Spiel starten", "Start nyt spil", "Start nytt spill"],
+    ["New game", "Nytt spel", "Нова гра", "Neues Spiel", "Nyt spil", "Nytt spill"],
+    ["Good luck!", "Lycka till!", "Успіхів!", "Viel Erfolg!", "Held og lykke!", "Lykke til!"],
+    ["Group · {n} players", "Grupp · {n} spelare", "Група · гравців: {n}", "Gruppe · {n} Spieler", "Gruppe · {n} spillere", "Gruppe · {n} spillere"],
+    ["Total · {n} holes", "Totalt · {n} hål", "Разом · лунок: {n}", "Gesamt · {n} Löcher", "I alt · {n} huller", "Totalt · {n} hull"],
+    ["End game", "Avsluta spel", "Завершити гру", "Spiel beenden", "Afslut spil", "Avslutt spill"],
+    ["Welcome to", "Välkommen till", "Ласкаво просимо до", "Willkommen bei", "Velkommen til", "Velkommen til"],
+    ["Map", "Karta", "Карта", "Karte", "Kort", "Kart"],
+    ["Call", "Ring", "Подзвонити", "Anrufen", "Ring", "Ring"],
+    ["Website", "Webbplats", "Вебсайт", "Website", "Hjemmeside", "Nettside"],
+    ["Count your strokes", "Räkna dina slag", "Рахуй удари", "Zähle deine Schläge", "Tæl dine slag", "Tell slagene dine"],
+    ["Powered by Tini Golf", "Drivs av Tini Golf", "Працює на Tini Golf", "Bereitgestellt von Tini Golf", "Drevet af Tini Golf", "Drevet av Tini Golf"],
+    ["Loading…", "Laddar…", "Завантаження…", "Wird geladen…", "Indlæser…", "Laster…"],
+    ["Avatar for {x}", "Avatar för {x}", "Аватар для {x}", "Avatar für {x}", "Avatar til {x}", "Avatar for {x}"],
+    ["Sound on/off", "Ljud på/av", "Звук увімк./вимк.", "Ton an/aus", "Lyd til/fra", "Lyd på/av"]
+  ];
+  var col = 1 + SUP.indexOf(LANG), exact = {}, pats = [];
+  D.forEach(function (r) {
+    var k = r[0], v = r[col];
+    if (k.indexOf('{') < 0) { exact[k] = v; return; }
+    var names = [], re = k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w)\}/g, function (_, c) { names.push(c); return c === 'x' ? '(.+)' : c === 'y' ? '(.*)' : '([\\d.]+)'; });
+    pats.push({ re: new RegExp('^' + re + '$'), v: v, names: names, len: k.length });
+  });
+  pats.sort(function (a, b) { return b.len - a.len; });
+  function tr(s) {
+    var t = s.trim(); if (!t) return s;
+    var out = null;
+    if (Object.prototype.hasOwnProperty.call(exact, t)) out = exact[t];
+    else for (var i = 0; i < pats.length; i++) {
+      var m = t.match(pats[i].re); if (!m) continue;
+      if (typeof pats[i].v === 'function') { out = pats[i].v(m); break; }
+      var j = 0; out = pats[i].v.replace(/\{(\w)\}/g, function (_, c) { var val = m[++j]; return c === 'a' ? String(val).replace('.', ',') : val; });
+      break;
+    }
+    return out === null ? s : s.replace(t, out);
+  }
+  var busy = false, queued = false;
+  function run() {
+    queued = false; busy = true;
+    try {
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
+      while ((n = w.nextNode())) { var p = n.parentNode; if (p && /^(SCRIPT|STYLE)$/.test(p.nodeName)) continue; if (p && p.closest && p.closest('#dbg')) continue; list.push(n); }
+      list.forEach(function (x) { var v = tr(x.nodeValue); if (v !== x.nodeValue) x.nodeValue = v; });
+      document.querySelectorAll('[placeholder],[aria-label]').forEach(function (e) {
+        ['placeholder', 'aria-label'].forEach(function (a) { var v = e.getAttribute(a); if (v) { var nv = tr(v); if (nv !== v) e.setAttribute(a, nv); } });
+      });
+    } finally { busy = false; }
+  }
+  new MutationObserver(function () { if (!busy) run(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  run();
+})();
+
 /* ---------- start ---------- */
 (async () => {
   try {
