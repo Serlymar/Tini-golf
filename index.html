@@ -29,6 +29,12 @@ html,body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color
 #ov{position:fixed;inset:0;z-index:5;pointer-events:none}
 #pv{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,7,.8)}
 .dim{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--top) 14px var(--bot);background:rgba(4,12,7,.5);pointer-events:auto}
+.vpw{position:relative;line-height:0;max-width:100%}
+#vp{position:fixed;inset:0;z-index:35;background:#0d2b16;display:flex;align-items:center;justify-content:center;overflow:auto}
+.vpi{display:block;width:auto;height:auto;max-width:100vw;max-height:100vh;max-height:100dvh}
+.vph{position:absolute;border:0;padding:0;background:transparent;border-radius:999px;cursor:pointer;animation:vpulse 2.4s infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(214,181,109,.6)}70%{box-shadow:0 0 0 16px rgba(214,181,109,0)}100%{box-shadow:0 0 0 0 rgba(214,181,109,0)}}
+@media(prefers-reduced-motion:reduce){.vph{animation:none}}
 .vlogo{display:block;max-width:70%;max-height:96px;margin:0 auto 12px;object-fit:contain}
 .vaddr{color:#f4efe3}
 .vlinks{display:flex;gap:8px;margin-top:12px}
@@ -375,8 +381,21 @@ function next() {
 </script>
 <script>
 /* ---------- sync ---------- */
+var IDLE = 60 * 60 * 1000, lastAct = Date.now();
+try { var _t = +localStorage.tgAct; if (_t) lastAct = _t; } catch (e) {}
+function touchAct() { lastAct = Date.now(); try { localStorage.tgAct = String(lastAct); } catch (e) {} }
+['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, touchAct, true); });
+// more than an hour without using the game: free the avatars and start again from the beginning
+async function fullReset() {
+  var ids = []; if (me) ids.push(me.id); guests.forEach(function (g) { ids.push(g.id); });
+  ids.forEach(function (id) { api({ a: 'drop', id: id }); });
+  forget(); ended = false; edit = -1; tbFlag = false; tmpName = ''; gName = ''; holdDraw = false; stack = []; draw(false);
+  $('#top').style.display = 'none'; $('#bar').style.display = 'none'; $('#snd').style.display = 'none';
+  touchAct(); push(nameModal());
+}
 function forget() { try { localStorage.removeItem('tgMe'); localStorage.removeItem('tgScores'); localStorage.removeItem('tgGroup'); localStorage.removeItem('tgGuests'); } catch (e) {} guests = []; me = null; mine = []; }
 async function rejoin() {
+  if (Date.now() - lastAct > IDLE) { await fullReset(); return false; }
   const r = await api({ a: 'join', name: me.name, avatar: me.avatar, group: localStorage.tgGroup || '' });
   if (!r || r.error) { forget(); stack = []; tmpName = ''; push(nameModal()); $('#top').style.display = 'none'; $('#bar').style.display = 'none'; $('#snd').style.display = 'none'; return false; }
   me.id = r.me; localStorage.tgMe = JSON.stringify(me); S = r;
@@ -394,9 +413,10 @@ async function ensureGuests() {
   }
   saveG(); ensuring = false;
 }
-document.addEventListener('visibilitychange', async () => { if (!document.hidden && me) { const r = await api(pingA()); if (r && r.gone) await rejoin(); else if (r) { S = r; header(); } } });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && me && Date.now() - lastAct > IDLE) { await fullReset(); return; } if (!document.hidden && me) { const r = await api(pingA()); if (r && r.gone) await rejoin(); else if (r) { S = r; header(); } } });
 setInterval(async () => {
   if (!me) return;
+  if (Date.now() - lastAct > IDLE) { await fullReset(); return; }
   const r = await api(pingA()); if (!r) return;
   if (r.gone) { await rejoin(); return; }
   S = r; trackGroup(); ensureGuests(); header(); const m = stack[stack.length - 1]; if (m && m.live) draw(false);
@@ -514,7 +534,22 @@ async function venueFor() {
   try { if (v) sessionStorage.tgVenue = slug; } catch (e) {}
   return v;
 }
+function imagePage(v) {
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  var hs = String(v.hotspot || '').split(',').map(parseFloat);
+  if (hs.length !== 4 || hs.some(isNaN)) hs = [24, 43.5, 52, 6.8];
+  var d = document.createElement('div'); d.id = 'vp';
+  d.innerHTML = '<div class="vpw"><img class="vpi" alt="' + esc(v.name || '') + '" src="' + (IM[v.page] || BLANK) + '"><button class="vph" aria-label="Starta spelet" style="left:' + hs[0] + '%;top:' + hs[1] + '%;width:' + hs[2] + '%;height:' + hs[3] + '%"></button></div>';
+  document.body.appendChild(d);
+  var img = d.querySelector('.vpi');
+  fetchImg(v.page, 900, function () { img.src = IM[v.page]; });
+  d.querySelector('.vph').onclick = function () {
+    d.remove(); stack = []; draw(false);
+    if (!me) push(nameModal()); else { header(); next(); }
+  };
+}
 function venueModal(v) {
+  if (v.page) return imagePage(v);
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   var url = function (u) { return /^https?:\/\//i.test(u) ? u : ''; };
   var web = url(v.website), map = url(v.map) || (v.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address) : '');
@@ -687,6 +722,7 @@ function venueModal(v) {
 /* ---------- start ---------- */
 (async () => {
   try {
+  if (me && Date.now() - lastAct > IDLE) { [me.id].concat(guests.map(function (g) { return g.id; })).forEach(function (id) { api({ a: 'drop', id: id }); }); forget(); touchAct(); }
   { const v = await venueFor(); if (v) return venueModal(v); }
   if (!me) return push(nameModal());
   if (!AVS.length) await avReady;
