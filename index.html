@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" class="notranslate" translate="no"><head><meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a12">
 <title>Tini Golf</title>
@@ -12,10 +13,11 @@ html,body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color
 #snd{position:fixed;z-index:40;right:12px;top:calc(env(safe-area-inset-top) + 22px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--gold);display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #top{position:fixed;z-index:10;left:12px;right:64px;top:calc(env(safe-area-inset-top) + 10px);display:none;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #top .nm{font:600 19px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#top .mid{flex:1;min-width:0}
-#top .tot{text-align:right}#top .tot b{display:block;font:600 30px/1 var(--serif);color:var(--gold)}
-#top .tot small,.lbl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600}
-.badge{margin-top:4px;font:600 11px Inter;letter-spacing:.08em;color:var(--gold);background:none;border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+#top .mid{flex:1 1 auto;min-width:84px}
+#top .tot{text-align:right;flex:0 1 auto}#top .tot b{display:block;font:600 30px/1 var(--serif);color:var(--gold)}
+#top .tot small{display:block;white-space:nowrap;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.lbl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.badge{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;font:600 11px Inter;letter-spacing:.08em;color:var(--gold);background:none;border:1px solid var(--line);border-radius:20px;padding:4px 10px}
 :root{--avs:78%}
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--gold);background:#0b1a12;overflow:hidden;flex:none;box-shadow:inset 0 0 12px #0006}
 .av img{width:var(--avs);height:var(--avs);object-fit:contain;display:block}
@@ -538,7 +540,7 @@ function venueModal(v) {
 
 /* ---------- languages: follows the phone's language (add ?lang=sv to the link to force one) ---------- */
 (function () {
-  var SUP = ['sv', 'uk', 'de', 'da', 'no'];
+  var SUP = ['sv', 'uk', 'de', 'da', 'no', 'ru'];
   function detect() {
     try { var f = new URLSearchParams(location.search).get('lang'); if (f) { f = f.toLowerCase(); if (f === 'nb' || f === 'nn') f = 'no'; return SUP.indexOf(f) > -1 ? f : 'en'; } } catch (e) {}
     var L = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
@@ -554,6 +556,7 @@ function venueModal(v) {
   window.TG_LANG = LANG;
   if (LANG === 'en') return;
   document.documentElement.lang = LANG;
+  var RUP = function (m) { return m[1] + ' ' + P(m[1], 'удар', 'удара', 'ударов'); };
   var P = function (n, a, b, c) { n = +n; var m10 = n % 10, m100 = n % 100; return (m10 === 1 && m100 !== 11) ? a : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? b : c; };
   var UKP = function (m) { return m[1] + ' ' + P(m[1], 'удар', 'удари', 'ударів'); };
   // [English, sv, uk, de, da, no]  - {n}/{a}/{b} are numbers, {x} is a name, {y} is any trailing text
@@ -642,6 +645,9 @@ function venueModal(v) {
     ["Avatar for {x}", "Avatar för {x}", "Аватар для {x}", "Avatar für {x}", "Avatar til {x}", "Avatar for {x}"],
     ["Sound on/off", "Ljud på/av", "Звук увімк./вимк.", "Ton an/aus", "Lyd til/fra", "Lyd på/av"]
   ];
+  var RU = {"Golf Scorecard": "Гольф — счёт", "Welcome to Tini Golf": "Добро пожаловать в Tini Golf", "Come up with a name for yourself": "Придумайте себе имя", "Your name": "Ваше имя", "Continue": "Далее", "Choose your avatar": "Выберите аватар", "Tap an avatar to preview it. Faded ones marked Busy are being used right now.": "Нажмите на аватар для просмотра. Затемнённые с пометкой «Занято» сейчас используются.", "Busy": "Занято", "Loading avatars…": "Загрузка аватаров…", "Cancel": "Отмена", "Confirm": "Подтвердить", "Close": "Закрыть", "No connection to the server. Please try again.{y}": "Нет связи с сервером. Попробуйте ещё раз.{y}", "That avatar was just taken. Please pick another.": "Этот аватар только что заняли. Выберите другой.", "On this device": "На этом устройстве", "Same device": "То же устройство", "Players on this device": "Игроки на этом устройстве", "One person records the strokes for everyone, in this order": "Один человек записывает удары за всех в таком порядке", "(you)": "(вы)", "Add player": "Добавить игрока", "Done": "Готово", "Starting…": "Запускаем…", "New player": "Новый игрок", "Enter the player's name": "Введите имя игрока", "Name": "Имя", "Create a group": "Создать группу", "Players": "Игроки", "Select players who are online": "Выберите игроков, которые онлайн", "In your group": "В вашей группе", "Online": "Онлайн", "Nobody else is online yet.": "Пока никого больше нет онлайн.", "· in a group": "· в группе", "Add players on this device": "Добавить игроков на этом устройстве", "Create group · {n}": "Создать группу · {n}", "Update group · {n}": "Обновить группу · {n}", "Back to game": "Назад к игре", "Play solo": "Играть одному", "Strokes for": "Удары для", "Your score": "Ваш результат", "Hole {n}": "Лунка {n}", "Tie-break · Hole {n}": "Дополнительная лунка · {n}", "How many strokes?": "Сколько ударов?", "How many strokes did you take?": "Сколько ударов вы сделали?", "Hole {n} complete": "Лунка {n} пройдена", "Total after {n} hole · avg {a}": "Всего, лунок: {n} · среднее {a}", "Total after {n} holes · avg {a}": "Всего, лунок: {n} · среднее {a}", "Group position: {a} of {b}": "Место в группе: {a} из {b}", "Scores": "Результаты", "This hole: {n}": "Эта лунка: {n}", "No group": "Нет группы", "Group": "Группа", "Standings": "Турнирная таблица", "Winner: {x}": "Победитель: {x}", "Tie: {x}": "Ничья: {x}", "Play tie-break hole {n}": "Сыграйте дополнительную лунку {n}", "{n} holes compared": "сравнено лунок: {n}", "{n} holes": "лунок: {n}", "Leave group": "Выйти из группы", "No holes played yet": "Лунки ещё не сыграны", "Final score: {n}": "Итоговый счёт: {n}", "Game summary": "Итоги игры", "Game over": "Игра окончена", "Final results": "Окончательные результаты", "Play one more hole to decide the winner?": "Сыграть ещё одну лунку, чтобы определить победителя?", "Play tie-break hole": "Играть дополнительную лунку", "Finish as a draw": "Завершить вничью", "Start new game": "Начать новую игру", "New game": "Новая игра", "Good luck!": "Удачи!", "Group · {n} players": "Группа · игроков: {n}", "Total · {n} holes": "Всего · лунок: {n}", "End game": "Завершить игру", "Welcome to": "Добро пожаловать в", "Map": "Карта", "Call": "Позвонить", "Website": "Сайт", "Count your strokes": "Считайте удары", "Powered by Tini Golf": "Работает на Tini Golf", "Loading…": "Загрузка…", "Avatar for {x}": "Аватар для {x}", "Sound on/off": "Звук вкл./выкл."};
+  RU['{n} stroke'] = RUP; RU['{n} strokes'] = RUP;
+  D.forEach(function (r) { r.push(RU[r[0]]); });
   var col = 1 + SUP.indexOf(LANG), exact = {}, pats = [];
   D.forEach(function (r) {
     var k = r[0], v = r[col];
