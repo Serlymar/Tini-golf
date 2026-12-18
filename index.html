@@ -225,7 +225,7 @@ function preview(i, forGuest) {
   cls.onclick = () => d.remove();
   btn.onclick = async () => {
     btn.disabled = true; cls.disabled = true; msg.textContent = '';
-    const r = await api({ a: 'join', name: forGuest ? gName : tmpName, avatar: i, host: forGuest ? me.id : '' });
+    const r = await api({ a: 'join', name: forGuest ? gName : tmpName, avatar: i, host: forGuest ? me.id : '', venue: window.TG_VENUE || '', lang: window.TG_LANG || '', log: '1' });
     if (!r) { SND.err(); btn.disabled = false; cls.disabled = false; msg.textContent = 'No connection to the server. Please try again. ' + (window.lastErr || ''); return; }
     d.remove();
     if (r.error) SND.err(); else SND.ok();
@@ -392,8 +392,8 @@ function gameSummary(isNew) {
   ${btns}${back}`,
     bind: () => {
       $('#bk').onclick = () => { pop(); ended = false; next(); };
-      $('#cl').onclick = async () => { pop(); if (isNew) return startNew(); const f = m > 0 ? finale() : Promise.resolve(); ended = true; homeLink(); await f; await endGroup(); resetScores(); homeLink(); };
-      const t = $('#tb'); if (t) t.onclick = () => { pop(); tbFlag = true; ended = false; next(); };
+      $('#cl').onclick = async () => { if (m > 0) ev('finish', m, rows.length, Math.round(rows.reduce(function (a, r) { return a + r.tot; }, 0) / (m * rows.length) * 100) / 100); pop(); if (isNew) return startNew(); const f = m > 0 ? finale() : Promise.resolve(); ended = true; homeLink(); await f; await endGroup(); resetScores(); homeLink(); };
+      const t = $('#tb'); if (t) t.onclick = () => { ev('tiebreak'); pop(); tbFlag = true; ended = false; next(); };
     } });
 }
 $('#bEnd').onclick = () => { if (me) gameSummary(false); };
@@ -544,7 +544,10 @@ var SND = (function () {
 })();
 
 /* ---------- venue landing page ---------- */
-function venueSlug() {
+var _slugP = null;
+function venueSlug() { return _slugP || (_slugP = venueSlug0()); }
+function ev(t, n1, n2, n3) { try { api({ a: 'ev', t: t, v: window.TG_VENUE || '', l: window.TG_LANG || '', n1: n1 === undefined ? '' : n1, n2: n2 === undefined ? '' : n2, n3: n3 === undefined ? '' : n3 }); } catch (e) {} }
+function venueSlug0() {
   return new Promise(function (res) {
     try { var q = new URLSearchParams(location.search).get('venue'); if (q) return res(q); } catch (e) {}
     if (window.google && google.script && google.script.url && google.script.url.getLocation) {
@@ -573,6 +576,7 @@ function imagePage(v) {
   var img = d.querySelector('.vpi');
   fetchImg(v.page, 900, function () { img.src = IM[v.page]; });
   d.querySelector('.vph').onclick = function () {
+    ev('start');
     d.remove(); stack = []; draw(false);
     if (!me) push(nameModal()); else { header(); next(); }
   };
@@ -584,6 +588,7 @@ function venueModal(v) {
   var web = url(v.website), map = url(v.map) || (v.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address) : '');
   var tel = (v.phone || '').replace(/[^\d+]/g, '');
   var go = function () {
+    ev('start');
     window.__vbg = false; if (IM[BG]) $('#bg').style.backgroundImage = 'url(' + IM[BG] + ')';
     stack = []; draw(false);
     if (!me) push(nameModal()); else { header(); next(); }
@@ -752,6 +757,7 @@ function venueModal(v) {
 /* ---------- start ---------- */
 (async () => {
   try {
+  { const sl = await venueSlug(); window.TG_VENUE = sl || ''; try { if (!sessionStorage.tgOpened) { sessionStorage.tgOpened = '1'; ev('open'); } } catch (e) { ev('open'); } }
   try { if (me && new URLSearchParams(location.search).has('reset')) { [me.id].concat(guests.map(function (g) { return g.id; })).forEach(function (id) { api({ a: 'drop', id: id }); }); forget(); touchAct(); } } catch (e) {}
   if (me && Date.now() - lastAct > IDLE) { [me.id].concat(guests.map(function (g) { return g.id; })).forEach(function (id) { api({ a: 'drop', id: id }); }); forget(); touchAct(); }
   { const v = await venueFor(); if (v) return venueModal(v); }
